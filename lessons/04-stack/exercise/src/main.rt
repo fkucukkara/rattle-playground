@@ -1,0 +1,41 @@
+#![targets("x86_64-linux")]
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Stack {
+    items: Vec<u32>,
+    ghost within: { length items ≤ 4 },
+}
+
+impl Model for Stack {
+    ghost Value = { List ℕ };
+    ghost Stack = { λ items. items };
+}
+
+impl Stack {
+    pub fn new() -> Stack
+        ensures { result ≡ [] }
+    {
+        Stack { items: Vec::new() }
+    }
+
+    pub fn len(&self) -> usize
+        ensures { result ≡ length self.now }
+    {
+        self.items.len()
+    }
+
+    // TODO: add an `ensures` that says what `is_empty` returns, in terms of `length self.now`.
+    pub fn is_empty(&self) -> bool {
+        self.items.len() == 0
+    }
+}
+
+#[unconfined]
+#[partial]
+fn main() {
+    let stack = Stack::new();
+    println!("empty = {}", stack.is_empty());
+    println!("size = {}", stack.len());
+}

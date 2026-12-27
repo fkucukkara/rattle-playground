@@ -1,0 +1,3 @@
+# Pattern adapted from anthropics/rattle rattle/tests/outside/.bazelrc
+# (Apache-2.0, Copyright 2026 Anthropic PBC).
+try-import /opt/rattle/rattle/user.bazelrc

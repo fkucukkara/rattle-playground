@@ -1,0 +1,12 @@
+# Pattern adapted from anthropics/rattle rattle/tests/outside/MODULE.bazel
+# (Apache-2.0, Copyright 2026 Anthropic PBC).
+
+module(name = "rattle_playground", version = "0.0.0")
+
+bazel_dep(name = "rattle")
+
+# The toolchain image checks Rattle out here; see toolchain/Dockerfile.
+local_path_override(
+    module_name = "rattle",
+    path = "/opt/rattle/rattle",
+)

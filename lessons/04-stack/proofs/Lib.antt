@@ -1,0 +1,5 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+-- `with_elements` adds the list lemmas that `Vec::push` and `Vec::pop` contracts need.
+pub from Rattle.core.specs.Lemmas.Auto use with_elements as default_tactic

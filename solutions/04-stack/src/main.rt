@@ -1,0 +1,43 @@
+#![targets("x86_64-linux")]
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Stack {
+    items: Vec<u32>,
+    ghost within: { length items ≤ 4 },
+}
+
+impl Model for Stack {
+    ghost Value = { List ℕ };
+    ghost Stack = { λ items. items };
+}
+
+impl Stack {
+    pub fn new() -> Stack
+        ensures { result ≡ [] }
+    {
+        Stack { items: Vec::new() }
+    }
+
+    pub fn len(&self) -> usize
+        ensures { result ≡ length self.now }
+    {
+        self.items.len()
+    }
+
+    // Same shape as `Vec::is_empty` in anthropics/rattle (Apache-2.0, Copyright 2026 Anthropic PBC).
+    pub fn is_empty(&self) -> bool
+        ensures { result ≡ eqb (length self.now) 0 }
+    {
+        self.items.len() == 0
+    }
+}
+
+#[unconfined]
+#[partial]
+fn main() {
+    let stack = Stack::new();
+    println!("empty = {}", stack.is_empty());
+    println!("size = {}", stack.len());
+}

@@ -1,0 +1,38 @@
+// New: the Rust dialect. Overflow and bad indexes panic instead of needing a proof,
+// so this lesson needs no specs/ or proofs/ folders.
+#![dialect(Rust)]
+
+// New: `fn name(param: Type) -> Type`. The last expression, with no `;`, is the return value.
+fn greet(name: &str) -> String {
+    format!("Hello, {name}!")
+}
+
+fn sum_to(n: u32) -> u32 {
+    let mut total = 0;
+    for i in 0..n {
+        total += i + 1;
+    }
+    total
+}
+
+fn main() {
+    // New: `println!` ends in `!` because it is a macro.
+    println!("Hello, World!");
+
+    // New: `let` is immutable; `let mut` can be reassigned.
+    let name = "C# developer";
+    println!("{}", greet(name));
+
+    let mut count = 0;
+    while count < 3 {
+        println!("count = {count}");
+        count += 1;
+    }
+
+    let n = 10;
+    println!("sum of 1 to {n} = {}", sum_to(n));
+
+    // New: `if` is an expression, like C#'s `?:`.
+    let label = if n % 2 == 0 { "even" } else { "odd" };
+    println!("{n} is {label}");
+}

@@ -1,0 +1,18 @@
+Rattle playground
+Licensed under the Apache License 2.0 (see LICENSE).
+
+This repository adapts material from Rattle, https://github.com/anthropics/rattle
+(commit 3237c1496bb7566637d2bacf51c67d8c984d4e56), Copyright 2026 Anthropic PBC,
+licensed under the Apache License 2.0. The adapted parts are:
+
+- MODULE.bazel, .bazelrc, .bazelversion and the BUILD.bazel rule shape, from
+  rattle/tests/outside.
+- lessons/03-contracts and solutions/03-contracts: the `max` function, the
+  `larger` specification and the proof of `max`, from rattle/docs/GUIDE.md and
+  rattle/tests/programs/separate/a.
+- lessons/04-stack and solutions/04-stack: the invariant and model pattern, from
+  rattle/docs/REFERENCE.md, and the `try_push` and `is_empty` contract shapes,
+  from rattle/library/third_party/rust/alloc/src/vec.rt.
+
+Files that contain adapted text say so in a comment. Rattle's own NOTICE lists the
+third-party notices that apply to Rattle itself; none of that code is copied here.

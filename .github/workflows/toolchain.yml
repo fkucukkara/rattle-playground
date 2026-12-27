@@ -1,0 +1,36 @@
+name: toolchain
+
+# Builds the Rattle compiler image once. It needs a runner with about 12+ cores, 32 GiB of RAM and 100 GB of disk,
+# and the build takes 4-6 hours. Set the repository variable RATTLE_BUILD_RUNNER to that runner's label.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ${{ vars.RATTLE_BUILD_RUNNER }}
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          commit="$(cat RATTLE_COMMIT)"
+          owner="${GITHUB_REPOSITORY_OWNER,,}"
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/$owner/rattle-toolchain:${commit:0:7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: toolchain
+          platforms: linux/amd64
+          build-args: RATTLE_COMMIT=${{ steps.meta.outputs.commit }}
+          push: true
+          tags: ${{ steps.meta.outputs.image }}
+      - run: echo "Set the repository variable TOOLCHAIN_IMAGE to ${{ steps.meta.outputs.image }}"

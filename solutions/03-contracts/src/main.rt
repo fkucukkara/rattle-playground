@@ -1,0 +1,15 @@
+#![targets("x86_64-linux")]
+
+#[total]
+fn double(x: u8) -> u8
+    requires { x ≤ 127 }
+    ensures { result ≡ x * 2 }
+{
+    x * 2
+}
+
+#[unconfined]
+#[partial]
+fn main() {
+    println!("double(21) = {}", double(21));
+}

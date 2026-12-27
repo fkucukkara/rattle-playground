@@ -1,0 +1,7 @@
+Hello, World!
+Hello, C# developer!
+count = 0
+count = 1
+count = 2
+sum of 1 to 10 = 55
+10 is even

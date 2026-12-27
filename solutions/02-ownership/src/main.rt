@@ -1,0 +1,21 @@
+#![dialect(Rust)]
+
+struct Account {
+    owner: String,
+    cents: u64,
+}
+
+fn transfer(from: &mut Account, to: &mut Account, cents: u64) {
+    from.cents -= cents;
+    to.cents += cents;
+}
+
+fn main() {
+    let mut ines = Account { owner: "Ines".to_string(), cents: 1000 };
+    let mut tomas = Account { owner: "Tomas".to_string(), cents: 500 };
+
+    transfer(&mut ines, &mut tomas, 300);
+
+    println!("{} has {}", ines.owner, ines.cents);
+    println!("{} has {}", tomas.owner, tomas.cents);
+}

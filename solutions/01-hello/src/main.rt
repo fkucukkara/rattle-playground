@@ -1,0 +1,16 @@
+#![dialect(Rust)]
+
+fn max_of_three(a: i32, b: i32, c: i32) -> i32 {
+    let mut best = a;
+    if b > best {
+        best = b;
+    }
+    if c > best {
+        best = c;
+    }
+    best
+}
+
+fn main() {
+    println!("max of 4, 9, 7 is {}", max_of_three(4, 9, 7));
+}

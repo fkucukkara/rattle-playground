@@ -1,0 +1,95 @@
+#![targets("x86_64-linux")]
+
+// The invariant and model pattern is adapted from anthropics/rattle rattle/docs/REFERENCE.md,
+// and the contract shapes from its `Vec` (Apache-2.0, Copyright 2026 Anthropic PBC).
+use std::marker::Model;
+
+// New: a `ghost` field exists only in proofs. This invariant ("at most 4 items") is something
+// every function that builds or changes a `Stack` must prove. The 4 is repeated in the contracts below.
+#[derive(Drop)]
+pub struct Stack {
+    items: Vec<u32>,
+    ghost within: { length items ≤ 4 },
+}
+
+// New: a model says what contracts see of a `Stack`: here, the list of its items.
+impl Model for Stack {
+    ghost Value = { List ℕ };
+    ghost Stack = { λ items. items };
+}
+
+impl Stack {
+    pub fn new() -> Stack
+        ensures { result ≡ [] }
+    {
+        Stack { items: Vec::new() }
+    }
+
+    pub fn len(&self) -> usize
+        ensures { result ≡ length self.now }
+    {
+        self.items.len()
+    }
+
+    // New: `self.old` and `self.new` are the stack before and after a `&mut self` call.
+    // Gives the value back when full, and only then: the first line is the success case.
+    pub fn try_push(&mut self, value: u32) -> Result<(), u32>
+        ensures {
+            ((length self.old < 4) × (result ≡ Ok tt) × (self.new ≡ self.old ++ [ value ]))
+            ⊎ ((4 ≤ length self.old) × (result ≡ Err value) × (self.new ≡ self.old))
+        }
+    {
+        if self.items.len() < 4 {
+            self.items.push(value);
+            Ok(())
+        } else {
+            Err(value)
+        }
+    }
+
+    // An empty stack gives `None`; otherwise the top is removed and returned.
+    pub fn pop(&mut self) -> Option<u32>
+        ensures none { result ≡ None → (self.old ≡ []) × (self.new ≡ self.old) }
+        ensures some { (top : ℕ) → result ≡ Some top → self.old ≡ self.new ++ [ top ] }
+    {
+        // The model's invariant is only known once the body reads a field.
+        let _items = &self.items;
+        self.items.pop()
+    }
+}
+
+#[unconfined]
+#[partial]
+fn push_and_report(stack: &mut Stack, value: u32) {
+    match stack.try_push(value) {
+        Ok(()) => println!("pushed {value}"),
+        Err(rejected) => println!("rejected {rejected}: stack is full"),
+    }
+}
+
+#[unconfined]
+#[partial]
+fn pop_and_report(stack: &mut Stack) {
+    match stack.pop() {
+        Some(top) => println!("popped {top}"),
+        None => println!("stack is empty"),
+    }
+}
+
+#[unconfined]
+#[partial]
+fn main() {
+    let mut stack = Stack::new();
+    push_and_report(&mut stack, 10);
+    push_and_report(&mut stack, 20);
+    push_and_report(&mut stack, 30);
+    push_and_report(&mut stack, 40);
+    println!("size = {}", stack.len());
+    push_and_report(&mut stack, 50);
+
+    pop_and_report(&mut stack);
+    pop_and_report(&mut stack);
+    pop_and_report(&mut stack);
+    pop_and_report(&mut stack);
+    pop_and_report(&mut stack);
+}

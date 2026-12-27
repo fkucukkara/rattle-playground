@@ -1,0 +1,30 @@
+// Without this line, every proof goal must also hold for a 32-bit `usize`.
+#![targets("x86_64-linux")]
+
+// New: `ensures` is a promise about the return value, written in AnTT between braces.
+// It is proved at build time and never runs. `specs.larger` is defined in specs/Lib.antt.
+// (`max` is adapted from anthropics/rattle rattle/docs/GUIDE.md; Apache-2.0, Copyright 2026 Anthropic PBC.)
+#[total]
+pub fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { y } else { x }
+}
+
+// New: `requires` is what every caller must prove. Nothing checks it at run time.
+// Without it, `a - b` could overflow, so the build would refuse the body.
+#[total]
+pub fn safe_sub(a: u32, b: u32) -> u32
+    requires { b ≤ a }
+    ensures { result + b ≡ a }
+{
+    a - b
+}
+
+// New: printing is IO, so `main` is `#[unconfined]` and can't carry a contract of its own.
+#[unconfined]
+#[partial]
+fn main() {
+    println!("max(3, 9) = {}", max(3, 9));
+    println!("10 - 3 = {}", safe_sub(10, 3));
+}

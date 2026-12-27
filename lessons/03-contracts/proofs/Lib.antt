@@ -1,0 +1,12 @@
+-- The proof of `max` is adapted from anthropics/rattle rattle/docs/GUIDE.md (Apache-2.0, Copyright 2026 Anthropic PBC).
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+use Rattle.contracts.crate.needs as needs
+from std.Logic use inl, inr
+
+-- The default tactic tries every goal that has no handwritten answer, such as `safe_sub`'s.
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub max {𝓁} : needs.max-needs {𝓁}
+max = record { returns = λ known. elim known.if-x-y.branch [ inl way ↦ grind_qf | inr way ↦ grind_qf ] }

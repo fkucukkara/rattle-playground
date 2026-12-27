@@ -1,0 +1,41 @@
+#![dialect(Rust)]
+
+// New: `mod linear;` loads linear.rt, which is plain Rattle (see that file).
+mod linear;
+
+struct Account {
+    owner: String,
+    cents: u64,
+}
+
+// New: `&Account` borrows read-only. Many readers may borrow at once.
+fn describe(account: &Account) -> String {
+    format!("{} has {} cents", account.owner, account.cents)
+}
+
+// New: `&mut Account` borrows for writing. Only one writer may exist at a time.
+fn deposit(account: &mut Account, cents: u64) {
+    account.cents += cents;
+}
+
+// New: a plain `Account` parameter takes ownership. The caller can't use it afterwards.
+fn close(account: Account) -> u64 {
+    account.cents
+}
+
+fn main() {
+    let mut account = Account { owner: "Ines".to_string(), cents: 1000 };
+    println!("{}", describe(&account));
+
+    deposit(&mut account, 250);
+    println!("{}", describe(&account));
+
+    let total = close(account);
+    println!("closed with {total} cents");
+
+    // Uncomment the next line: `account` was moved into `close`, so the build rejects it.
+    // println!("{}", describe(&account));
+
+    let ticket = linear::Ticket::new(7);
+    println!("redeemed ticket {}", ticket.redeem());
+}

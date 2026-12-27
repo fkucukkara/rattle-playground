@@ -1,0 +1,20 @@
+name: verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    # Set the repository variable RATTLE_RUNNER to a larger runner label if ubuntu-latest runs out of memory.
+    runs-on: ${{ vars.RATTLE_RUNNER || 'ubuntu-latest' }}
+    container:
+      # Set the repository variable TOOLCHAIN_IMAGE to the image pushed by the toolchain workflow.
+      image: ${{ vars.TOOLCHAIN_IMAGE }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash scripts/verify-all.sh

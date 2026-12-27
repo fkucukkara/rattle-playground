@@ -1,0 +1,11 @@
+pushed 10
+pushed 20
+pushed 30
+pushed 40
+size = 4
+rejected 50: stack is full
+popped 40
+popped 30
+popped 20
+popped 10
+stack is empty

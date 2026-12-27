@@ -1,0 +1,16 @@
+#![targets("x86_64-linux")]
+
+// BROKEN ON PURPOSE: the body is `min`, but the contract promises `max`.
+// The build must be rejected; do not "fix" it by weakening the `ensures`.
+#[total]
+pub fn max(x: u8, y: u8) -> u8
+    ensures { result ≡ specs.larger x y }
+{
+    if x < y { x } else { y }
+}
+
+#[unconfined]
+#[partial]
+fn main() {
+    println!("max(3, 9) = {}", max(3, 9));
+}

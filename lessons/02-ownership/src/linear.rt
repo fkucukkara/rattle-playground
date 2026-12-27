@@ -1,0 +1,20 @@
+// New: plain Rattle, not the Rust dialect.
+#![dialect(Rattle)]
+
+// New: a struct without `#[derive(Drop)]` is linear. It must be used up exactly once;
+// letting it go out of scope is a build error.
+pub struct Ticket {
+    id: u32,
+}
+
+impl Ticket {
+    pub fn new(id: u32) -> Ticket {
+        Ticket { id }
+    }
+
+    // A pattern that names every field uses the value up.
+    pub fn redeem(self) -> u32 {
+        let Ticket { id } = self;
+        id
+    }
+}

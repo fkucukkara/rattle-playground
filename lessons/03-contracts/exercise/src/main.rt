@@ -1,0 +1,13 @@
+#![targets("x86_64-linux")]
+
+// TODO: `x * 2` can overflow a `u8`, so the build fails. Add a `requires` and an `ensures`.
+#[total]
+fn double(x: u8) -> u8 {
+    x * 2
+}
+
+#[unconfined]
+#[partial]
+fn main() {
+    println!("double(21) = {}", double(21));
+}

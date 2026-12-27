@@ -1,0 +1,44 @@
+#![targets("x86_64-linux")]
+
+use std::marker::Model;
+
+#[derive(Drop)]
+pub struct Stack {
+    items: Vec<u32>,
+    ghost within: { length items ≤ 4 },
+}
+
+impl Model for Stack {
+    ghost Value = { List ℕ };
+    ghost Stack = { λ items. items };
+}
+
+impl Stack {
+    pub fn new() -> Stack
+        ensures { result ≡ [] }
+    {
+        Stack { items: Vec::new() }
+    }
+
+    // BROKEN ON PURPOSE: the capacity check is missing, so a fifth push breaks the invariant
+    // and the "full" case of the contract. The build must be rejected.
+    pub fn try_push(&mut self, value: u32) -> Result<(), u32>
+        ensures {
+            ((length self.old < 4) × (result ≡ Ok tt) × (self.new ≡ self.old ++ [ value ]))
+            ⊎ ((4 ≤ length self.old) × (result ≡ Err value) × (self.new ≡ self.old))
+        }
+    {
+        self.items.push(value);
+        Ok(())
+    }
+}
+
+#[unconfined]
+#[partial]
+fn main() {
+    let mut stack = Stack::new();
+    match stack.try_push(10) {
+        Ok(()) => println!("pushed 10"),
+        Err(rejected) => println!("rejected {rejected}"),
+    }
+}
