@@ -1,6 +1,0 @@
-{
-  "name": "Rattle playground",
-  "image": "ghcr.io/OWNER/rattle-toolchain:3237c14",
-  "remoteUser": "root",
-  "hostRequirements": { "cpus": 8, "memory": "32gb", "storage": "64gb" }
-}

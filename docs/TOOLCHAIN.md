@@ -19,7 +19,7 @@ The [Dockerfile](../toolchain/Dockerfile) follows "Building from source" in Ratt
 it checks out the pinned commit into `/opt/rattle` and runs `./bootstrap.sh`.
 [MODULE.bazel](../MODULE.bazel) points at that path.
 
-## Publish it for Codespaces and CI
+## Publish it for CI
 
 Either push the local image:
 
@@ -32,10 +32,9 @@ or run the manual `toolchain` workflow ([toolchain.yml](../.github/workflows/too
 self-hosted runner: set the repository variable `RATTLE_BUILD_RUNNER` to its label. GitHub's free runners
 (4 cores, 16 GB) can't do this build.
 
-Then set the repository variable `TOOLCHAIN_IMAGE` to the image name, and replace `OWNER` in
-[.devcontainer/devcontainer.json](../.devcontainer/devcontainer.json).
+Then set the repository variable `TOOLCHAIN_IMAGE` to the image name.
 
 ## Changing the Rattle version
 
-Update `RATTLE_COMMIT`, rebuild the image under a new tag, and update the tag in the devcontainer, the README and
+Update `RATTLE_COMMIT`, rebuild the image under a new tag, and update the tag in the README and
 `TOOLCHAIN_IMAGE`. Re-run `bash scripts/verify-all.sh`: syntax and proof behaviour may differ between commits.

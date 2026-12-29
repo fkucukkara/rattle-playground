@@ -26,7 +26,7 @@ adjusting when the compiler first reports an open goal. See [Verifying](#verifyi
 - **Research preview.** Rattle is not maintained, accepts no contributions, and is not security audited.
 - **Not for production.** Its authors list known holes in the compiler and the proof checker
   ([threat model](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md)).
-- **x86-64 Linux only** (with AVX2). On Windows use the dev container or Docker (WSL 2); on Apple silicon it won't run.
+- **x86-64 Linux only** (with AVX2). On Windows use Docker (WSL 2); on Apple silicon it won't run.
 - **Needs a prebuilt compiler.** Rattle has no releases. It is built from source once, which takes 4-6 hours
   and 32 GiB of RAM, so this repo uses a ready-made container image. See [docs/TOOLCHAIN.md](docs/TOOLCHAIN.md).
 - **Pinned version:** Rattle commit `3237c1496bb7566637d2bacf51c67d8c984d4e56` (also in [RATTLE_COMMIT](RATTLE_COMMIT)).
@@ -36,20 +36,27 @@ adjusting when the compiler first reports an open goal. See [Verifying](#verifyi
 You need the toolchain image `rattle-toolchain:3237c14`. Someone on your team builds it once
 ([docs/TOOLCHAIN.md](docs/TOOLCHAIN.md)); everyone else just pulls it.
 
-### Dev container or Codespaces
-
-1. Replace `OWNER` in [.devcontainer/devcontainer.json](.devcontainer/devcontainer.json) with the account that published the image.
-2. Open the repository in Codespaces, or in VS Code with the Dev Containers extension, and reopen in the container.
-3. Run the commands under [Run a lesson](#run-a-lesson) in the container's terminal.
-
 ### Docker on Windows or Linux
 
-```sh
-docker run --rm -it -v "${PWD}:/work" -v rattle-bazel-cache:/root/.cache/bazel rattle-toolchain:3237c14 bash
-```
+1. Check the image exists: `docker image ls rattle-toolchain`. If not, pull or build it ([docs/TOOLCHAIN.md](docs/TOOLCHAIN.md)).
+2. From the repository root, start a shell in the container.
 
-(`${PWD}` is PowerShell. In bash use `"$PWD"`.) The named volume keeps Bazel's cache, so only the first
-build is slow: it checks Rattle's standard library, about 5 minutes on 12 cores.
+   PowerShell:
+
+   ```powershell
+   docker run --rm -it -v "${PWD}:/work" -v rattle-bazel-cache:/root/.cache/bazel rattle-toolchain:3237c14 bash
+   ```
+
+   bash:
+
+   ```sh
+   docker run --rm -it -v "$PWD:/work" -v rattle-bazel-cache:/root/.cache/bazel rattle-toolchain:3237c14 bash
+   ```
+
+3. In that shell, run the commands under [Run a lesson](#run-a-lesson). Type `exit` to leave.
+
+The named volume keeps Bazel's cache, so only the first build is slow: it checks Rattle's standard library,
+about 5 minutes on 12 cores. Edit files on the host as usual; the container sees them through `/work`.
 
 ## Run a lesson
 
